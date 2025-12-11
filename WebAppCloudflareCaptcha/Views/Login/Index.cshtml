@@ -1,7 +1,30 @@
-﻿<form method="post" asp-action="Index">
-   <div class="cf-turnstile" data-sitekey="0x4AAAAAACGBokJ9tccS4-rq" data-theme="light"></div>
-   <button type="submit">Entrar</button>
-</form>
+﻿@{
+   bool isStatus = ViewData.ContainsKey("Status") && ViewData["Status"]!.ToString() == "success";
+}
+<div class="row">
+   <div class="col-md-4">
+      <form method="post" asp-action="Index" class="mt-1 mb-2">
+         <div class="cf-turnstile" data-sitekey="0x4AAAAAACGBokJ9tccS4-rq" data-theme="light" data-callback="turnstileOk"></div>
+         <button type="submit" class="btn btn-sm btn-primary w-100" id="btnSubmit" disabled="disabled">
+            Aguarde ...
+         </button>
+      </form>
+   </div>
+</div>
+@{
+   if (ViewData["Status"] != null)
+   {
+      <div class="alert @(isStatus ? "alert-success" : "alert-danger")">
+         @(isStatus ? "CAPTCHA Sucesso" : "CAPTCHA Error")
+      </div>
+   }
+}
 @section Scripts {
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+   <script>
+      function turnstileOk(token) {
+         document.getElementById("btnSubmit").disabled = false;
+         document.getElementById("btnSubmit").innerHTML = 'Enviar';
+      }
+   </script>
 }

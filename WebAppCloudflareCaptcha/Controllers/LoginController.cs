@@ -14,17 +14,13 @@ namespace WebAppCloudflareCaptcha.Controllers
         [HttpPost]
         public async Task<IActionResult> Index
         (
-            [FromServices] TurnstileValidator turnstileValidator, LoginViewModel model
+            [FromServices] TurnstileValidator turnstileValidator,
+            LoginViewModel model
         )
         {
-            if (string.IsNullOrEmpty(model.TurnstileToken))
-            {
-                ModelState.AddModelError(string.Empty, "Captcha validation failed. Please try again.");
-            }
-            if (await turnstileValidator.ValidateAsync(model.TurnstileToken) == false)
-            {
-                ModelState.AddModelError(string.Empty, "Captcha validation failed. Please try again.");
-            }
+            ArgumentNullException.ThrowIfNull(turnstileValidator);
+            ArgumentNullException.ThrowIfNull(model);
+            ViewData["Status"] = ModelState.IsValid ? "success" : "error";
             return View("Index");
         }
     }

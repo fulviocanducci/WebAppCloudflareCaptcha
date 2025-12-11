@@ -1,19 +1,32 @@
 namespace WebAppCloudflareCaptcha.Models;
-public class TurnstileValidator(IConfiguration config, HttpClient http)
+public class TurnstileValidator(TurnstileModel config, HttpClient http)
 {
-    private readonly IConfiguration _config = config;
+    private readonly TurnstileModel _config = config;
     private readonly HttpClient _http = http;
 
     public async Task<bool> ValidateAsync(string token)
     {
-        var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        HttpResponseMessage response = await _http.PostAsync(_config.SiteAddress, CreateFormUrlEncodedContent(token));
+        response.EnsureSuccessStatusCode();
+        TurnstileResult? result = await response.Content.ReadFromJsonAsync<TurnstileResult>();
+        if (result is not null)
         {
-            { "secret", _config["Turnstile:SecretKey"]! },
+            return result.success;
+        }
+        return false;
+    }
+
+    private FormUrlEncodedContent CreateFormUrlEncodedContent(string token)
+    {
+        return new FormUrlEncodedContent(CreateDictionary(token));
+    }
+
+    private Dictionary<string, string> CreateDictionary(string token)
+    {
+        return new()
+        {
+            { "secret", _config.SecretKey },
             { "response", token }
-        });
-        var response = await _http.PostAsync(_config["Turnstile:SiteAddress"], form);
-        var result = await response.Content.ReadFromJsonAsync<TurnstileResult>();
-        return result?.success ?? false;
+        };
     }
 }
-
