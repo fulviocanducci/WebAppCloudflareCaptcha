@@ -9,11 +9,7 @@ public class TurnstileValidator(TurnstileModel config, HttpClient http)
         HttpResponseMessage response = await _http.PostAsync(_config.SiteAddress, CreateFormUrlEncodedContent(token));
         response.EnsureSuccessStatusCode();
         TurnstileResult? result = await response.Content.ReadFromJsonAsync<TurnstileResult>();
-        if (result is not null)
-        {
-            return result.success;
-        }
-        return false;
+        return result is not null && result.success;
     }
 
     private FormUrlEncodedContent CreateFormUrlEncodedContent(string token)
